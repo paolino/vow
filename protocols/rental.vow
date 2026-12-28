@@ -1,0 +1,29 @@
+protocol Rental
+
+state Listed(owner: Party, price: Money, period: Duration)
+  staked by owner
+
+state Rented(owner: Party, price: Money, period: Duration, renter: Party, until: Time)
+  staked by renter
+
+rent(start: Time, who: Party) by anyone, before start, after start - 86_400_000
+  caller -> owner : price
+  listed becomes rented(owner, price, period, who, start + period)
+
+extend by anyone, before until
+  caller -> owner : price
+  rented becomes rented(until: until + period)
+
+expire by anyone, after until
+  rented becomes listed(owner, price, period)
+
+withdraw by owner
+  listed -> owner : rest
+
+promise lasting: only expire lowers rented.until
+promise returned: anyone can expire
+promise recovered: owner can withdraw
+promise paid: rent -> owner : price
+promise renewed: extend -> owner : price
+promise rented: only rent, withdraw lower listed.price.amount
+promise sole: only extend, expire move rented.until

@@ -1,0 +1,7 @@
+alice creates prize(alice, Jury, 1000, 500) holding 100_000_000 ada as prize
+at 100 to 200: bob add(20_000_000) on prize, carol add(5_000_000) on prize
+at 1200 to 1300: dan award() on prize given Verdict(erin, 1100)
+
+alice creates prize(alice, Jury, 1000, 500) holding 100_000_000 ada as dull
+rejected at 1200 to 1300: alice expire() on dull
+at 1500 to 1600: carol expire() on dull

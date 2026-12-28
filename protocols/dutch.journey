@@ -1,0 +1,10 @@
+alice creates lot(alice, ada, 100_000_000, 20_000_000, 1000, 1000) holding 1 Monet as lot
+at 1500 to 1600: bob buy() on lot
+
+alice creates lot(alice, ada, 100_000_000, 20_000_000, 1000, 1000) holding 1 Degas as unloved
+at 2000 to 2100: carol late() on unloved
+
+alice creates lot(alice, ada, 100_000_000, 20_000_000, 1000, 1000) holding 1 Manet as kept
+alice cancel() on kept
+
+rejected: mallory creates lot(mallory, ada, 20_000_000, 100_000_000, 1000, 1000) holding 1 Monet as rising

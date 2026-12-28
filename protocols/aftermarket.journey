@@ -1,0 +1,27 @@
+alice creates sale(alice, 50_000_000 ada) holding 1 Monet and 1 Degas as sale
+alice reprice(40_000_000 ada) on sale
+bob buy() on sale
+
+alice creates sale(alice, 50_000_000 ada) holding 1 Monet as other
+alice delist() on other
+
+carol creates bid(carol, Monet, 30_000_000 ada) holding 30_000_000 ada as bid
+bob sell() on bid
+
+carol creates bid(carol, Degas, 30_000_000 ada) holding 30_000_000 ada as low
+carol retract() on low
+
+dan creates pledge(dan, Degas, 60_000_000 ada, 1000, 2000) holding 5_000_000 ada as pledge
+at 100 to 200: bob accept(bob) on pledge as reserved
+at 300 to 400: dan collect() on reserved
+
+dan creates pledge(dan, Degas, 60_000_000 ada, 1000, 2000) holding 5_000_000 ada as unpaid
+at 100 to 200: bob accept(bob) on unpaid as missed
+at 2100 to 2200: bob release() on missed
+
+dan creates pledge(dan, Degas, 60_000_000 ada, 1000, 2000) holding 5_000_000 ada as idle
+dan renege() on idle
+
+alice creates sale(alice, 50_000_000 ada) holding 1 Monet as north
+alice creates sale(alice, 50_000_000 ada) holding 1 Degas as south
+bob buy() on north, bob buy() on south

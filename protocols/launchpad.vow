@@ -1,0 +1,41 @@
+protocol Launchpad(token: Asset, money: Asset)
+
+state Sale(owner: Party, minimum: Int, until: Time, paid: Int)
+  holds token, money
+  where paid <= 1
+  where sale.token + paid >= 1
+  where sale.money >= Ticket.supply * (1 - paid)
+
+claim Ticket of Sale
+
+open(n, minimum, until: Time, owner: Party) by anyone
+  caller -> new sale(owner, minimum, until, 0) : n token
+
+contribute(n) by anyone, before until
+  caller -> sale : n money
+  sale -> caller : n Ticket
+
+finish by anyone, after until
+  require paid == 0 and Ticket.supply >= minimum
+  sale -> owner : Ticket.supply money
+  sale becomes sale(paid: 1)
+
+collect(n) by anyone
+  require paid == 1
+  caller -> sale : n Ticket
+  sale -> caller : n * sale.token / Ticket.supply token, rounding for sale
+
+refund(n) by anyone, after until
+  require paid == 0 and Ticket.supply < minimum
+  caller -> sale : n Ticket
+  sale -> caller : n money
+
+close by owner, after until
+  require Ticket.supply == 0
+  sale -> owner : rest
+
+promise fair: only contribute lower sale.token / Ticket.supply
+promise refundable: anyone can refund(n) when paid == 0, Ticket.supply < minimum
+promise exclusive: never finish with refund
+promise raised: finish -> owner : Ticket.supply money
+promise once: only finish lowers 1 - sale.paid

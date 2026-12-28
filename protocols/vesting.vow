@@ -1,0 +1,13 @@
+protocol Vesting
+
+state Grant(holder: Owner, asset: Asset, granted: Int, start: Time, end: Time)
+  holds asset, staked by holder
+
+release(n) by holder
+  require (granted - grant.asset + n) * (end - start) <= granted * time since start
+  grant -> holder : n asset
+
+finish by holder, after end
+  grant -> holder : rest
+
+promise recovered: holder can finish

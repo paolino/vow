@@ -1,0 +1,47 @@
+protocol Insurance(asset: Asset, oracle: Asset, rate: Fraction, term: Duration, grace: Duration)
+
+type Event(severity: Fraction, at: Time)
+
+state Pool(locked: Int)
+  holds asset, where locked == total policy.cover, pool.asset >= locked
+
+claim Share of Pool
+
+state Policy(owner: Owner, cover: Int, start: Time) of Pool
+  holds ada, staked by owner, where cover >= 1
+
+let worth = pool.asset / Share.supply
+
+open(n) by anyone
+  caller -> new pool(0) : n asset
+  pool -> caller : n Share
+
+deposit(n) by anyone
+  caller -> pool : n asset
+  pool -> caller : n / worth Share, rounding for pool
+
+redeem(s) by anyone
+  caller -> pool : s Share
+  pool -> caller : s * worth asset, rounding for pool
+
+insure(cover, start: Time, who: Owner) by anyone, before start, after start - 86_400_000
+  caller -> new policy(who, cover, start) : 2_000_000 ada
+  caller -> pool : cover * rate asset, rounding for pool
+  pool becomes pool(locked: locked + cover)
+
+settle by policy.owner
+  given event: Event from oracle
+  require event.at >= policy.start
+  require event.at <= policy.start + term
+  pool -> caller : policy.cover * event.severity asset, rounding for pool
+  policy -> caller : rest
+  pool becomes pool(locked: locked - policy.cover)
+
+expire by anyone, after policy.start + term + grace
+  policy -> caller : rest
+  pool becomes pool(locked: locked - policy.cover)
+
+promise covered: keeps pool.asset >= pool.locked
+promise fair: only settle lowers worth
+promise exit: anyone can redeem(s) when pool.locked == 0
+promise release: anyone can expire

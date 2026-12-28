@@ -1,0 +1,22 @@
+protocol Escrow
+
+state Deal(buyer: Party, seller: Party, arbiter: Key, price: Money, until: Time)
+  holds price, staked by buyer, where deal.price >= price.amount
+
+release by buyer
+  deal -> seller : rest
+
+refund by seller
+  deal -> buyer : rest
+
+expire by buyer, after until
+  deal -> buyer : rest
+
+settle(n) by arbiter, before until
+  deal -> seller : n price.asset
+  deal -> buyer : rest
+
+promise protected: buyer can expire
+promise exclusive: never settle with expire
+promise paid: release -> seller : price
+promise sole: only release, refund, expire, settle lower deal.price

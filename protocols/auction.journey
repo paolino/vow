@@ -1,0 +1,7 @@
+alice creates lot(alice, Monet, ada, alice, 5_000_000, 1000) holding 1 Monet as lot
+at 100 to 200: bob raise(50_000_000, bob) on lot
+at 200 to 300: carol raise(60_000_000, carol) on lot
+at 300 to 400: bob raise(70_000_000, bob) on lot
+at 1000 to 1100: bob settle() on lot
+
+rejected: mallory creates lot(mallory, Monet, Monet, mallory, 1, 1000) holding 1 Monet as same

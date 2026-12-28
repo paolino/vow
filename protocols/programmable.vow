@@ -1,0 +1,43 @@
+protocol Programmable
+
+type Gap(after: Bytes, before: Bytes)
+
+state Coin(issuer: Owner, officer: Owner, rule: Owner, denylist: Asset)
+  holds ada
+  where coin.ada >= 1
+
+claim Unit of Coin
+
+state Holding(owner: Owner, token: Asset)
+  holds token, staked by owner
+
+launch(issuer: Owner, officer: Owner, rule: Owner, denylist: Asset) by anyone
+  caller -> new coin(issuer, officer, rule, denylist) : 2_000_000 ada
+
+issue(n, to: Owner) by issuer
+  coin -> new holding(to, Unit) : n Unit
+
+retire(n) by issuer
+  caller -> coin : n Unit
+
+transfer(n, to: Owner) by owner, rules.rule
+  given rules: Coin from token
+  given gap: Gap from rules.denylist
+  require gap.after < owner.hash and owner.hash < gap.before
+  holding -> new holding(to, token) : n token
+
+close by owner
+  require holding.token == 0
+  holding -> caller : rest
+
+seize(n, to: Owner) by 1 of [rules.officer, rules.issuer]
+  given rules: Coin from token
+  holding -> new holding(to, token) : n token
+
+redeem(n) by owner, rules.issuer
+  given rules: Coin from token
+  holding -> caller : n token
+
+promise sole: only transfer, seize, redeem lower holding.token
+promise inside: only redeem lowers total holding.token
+promise scarce: only issue lowers 0 - Unit.supply

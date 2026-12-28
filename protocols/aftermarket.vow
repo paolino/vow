@@ -1,0 +1,53 @@
+protocol Aftermarket
+
+state Sale(seller: Party, price: Money)
+  staked by seller
+
+state Bid(bidder: Party, item: Asset, price: Money)
+  holds price, staked by bidder
+
+state Pledge(bidder: Party, item: Asset, price: Money, until: Time, deadline: Time)
+  holds item, staked by bidder
+
+state Reserved(seller: Party, bidder: Party, price: Money, deadline: Time)
+  staked by seller
+
+buy by anyone
+  caller -> seller : price
+  sale -> caller : rest
+
+reprice(to: Money) by seller
+  sale becomes sale(price: to)
+
+delist by seller
+  sale -> seller : rest
+
+sell by anyone
+  caller -> bidder : 1 item
+  bid -> caller : rest
+
+retract by bidder
+  bid -> bidder : rest
+
+accept(seller: Party) by anyone, before until
+  pledge becomes reserved(seller, bidder, price, deadline)
+  caller -> reserved : 1 item
+
+renege by bidder
+  pledge -> bidder : rest
+
+collect by bidder
+  bidder -> seller : price
+  reserved -> bidder : rest
+
+release by seller, after deadline
+  reserved -> seller : rest
+
+promise honored: bidder can collect
+promise returned: seller can release
+promise paid: buy -> seller : price
+promise filled: sell -> bidder : 1 item
+promise settled: collect -> seller : price
+promise sold: only buy, reprice, delist lower sale.price.amount
+promise spent: only sell, retract lower bid.price
+promise held: only collect, release lower reserved.price.amount

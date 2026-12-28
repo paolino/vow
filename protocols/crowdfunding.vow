@@ -1,0 +1,29 @@
+protocol Crowdfunding(money: Asset)
+
+state Campaign(owner: Party, goal: Int, until: Time)
+  holds money, staked by owner, where campaign.money == Pledge.supply, Pledge.supply >= 1
+claim Pledge of Campaign
+
+open(n, goal, until: Time, owner: Party) by anyone
+  caller -> new campaign(owner, goal, until) : n money
+  campaign -> caller : n Pledge
+
+contribute(n) by anyone, before until
+  caller -> campaign : n money
+  campaign -> caller : n Pledge
+
+withdraw by anyone, after until
+  require Pledge.supply >= goal
+  campaign -> owner : rest
+
+refund(n) by anyone, after until
+  require Pledge.supply < goal
+  caller -> campaign : n Pledge
+  campaign -> caller : n money
+
+promise backed: keeps campaign.money == Pledge.supply
+promise refundable: anyone can refund(n) when Pledge.supply < goal
+promise delivered: anyone can withdraw when Pledge.supply >= goal
+promise exclusive: never withdraw with refund
+promise funded: withdraw -> owner : Pledge.supply money
+promise sole: only withdraw, refund lower campaign.money

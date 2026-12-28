@@ -1,0 +1,17 @@
+given asset = Coin
+given pledge = Gold
+given oracle = Oracle
+given rate = 1/10
+given limit = 1/2
+given safe = 3/4
+
+alice open(1_000_000) as pool
+bob deposit(500_000) on pool
+at 100_000 to 200_000: carol borrow(100_000, 1_000, 100_000, carol) on pool given Quote(300, 50_000) as loan
+at 100_000 to 200_000: dan borrow(150_000, 1_000, 100_000, dan) on pool given Quote(300, 50_000) as risky
+rejected at 100_000 to 200_000: dan borrow(150_001, 1_000, 100_000, dan) on pool given Quote(300, 50_000) as greedy
+rejected at 200_000 to 300_000: erin liquidate() on pool with risky given Quote(280, 150_000)
+at 31_536_000_000 to 31_536_100_000: carol repay() on pool with loan
+at 31_536_000_000 to 31_536_100_000: erin liquidate() on pool with risky given Quote(200, 31_535_900_000)
+bob redeem(500_000) on pool
+alice redeem(1_000_000) on pool

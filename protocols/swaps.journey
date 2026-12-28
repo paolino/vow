@@ -1,0 +1,14 @@
+alice creates order(alice, Gold, 3/2 Usd, 9000) holding 1_000 Gold as order
+at 100 to 200: bob take(200) on order
+at 300 to 400: bob take(100) on order, carol take(150) on order
+alice update(2 Usd, 9500) on order
+at 500 to 600: carol take(550) on order
+alice cancel() on order
+
+# Only their tags tell these two apart.
+alice creates order(alice, Gold, 3/2 Usd, 9000) holding 1_000 Gold as one
+alice creates order(alice, Gold, 3/2 Usd, 9000) holding 1_000 Gold as two
+at 100 to 200: bob take(200) on one, bob take(200) on two
+
+rejected: mallory creates order(mallory, Gold, 3/2 Gold, 9000) holding 1_000 Gold as same
+rejected: mallory creates order(mallory, Gold, 3/0 Usd, 9000) holding 1_000 Gold as priceless

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vow playground</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: light-dark(#f6f7f5, #14181a); --panel: light-dark(#fff, #1b2124); --ink: light-dark(#1c2422, #e3e8e5);
+    --quiet: light-dark(#5b6864, #97a5a0); --line: light-dark(#d5dbd7, #323b3e); --accent: light-dark(#0b6b57, #63c9ae);
+    --good: light-dark(#17693f, #74ce9a); --partly: light-dark(#80590a, #ddb458); --bad: light-dark(#ae2f25, #f3928a);
+    --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: .75rem 1.25rem; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 1.15rem; margin: 0; }
+  header p { margin: 0; color: var(--quiet); flex: 1 1 18rem; }
+  a { color: var(--accent); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem; }
+  @media (max-width: 60rem) { main { grid-template-columns: minmax(0, 1fr); } }
+  h2, label.title { display: block; font-size: 1rem; font-weight: 600; margin: 0 0 .4rem; }
+  section { margin-bottom: 1.25rem; }
+  textarea, pre, .box { width: 100%; margin: 0; padding: .75rem; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  textarea, pre, code { font: 13.5px/1.55 var(--code); color: inherit; }
+  textarea { display: block; resize: vertical; white-space: pre; overflow: auto; tab-size: 2; }
+  #protocol { height: 27rem; } #journey { height: 12rem; }
+  pre { overflow: auto; max-height: 32rem; }
+  button, select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: .35rem .8rem; }
+  button { cursor: pointer; }
+  button.main { background: var(--accent); border-color: var(--accent); color: var(--page); font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: .6rem; }
+  .row > :first-child { margin: 0; flex: 1; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  #promises li { padding: .5rem .75rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  #promises li:last-child { border: 0; }
+  #promises.box { padding: 0; }
+  .good { color: var(--good); } .partly { color: var(--partly); } .bad { color: var(--bad); }
+  .quiet { color: var(--quiet); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: .35rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; } th:first-child, td:first-child { text-align: left; }
+  .notes { margin-top: .6rem; }
+  td code { white-space: pre-wrap; overflow-wrap: anywhere; } td div { font-size: .9rem; }
+</style>
+
+<header>
+  <h1>Vow playground</h1>
+  <p>Write a Cardano protocol, and see which promises hold. Everything runs in this page. Nobody outside has audited the compiler.</p>
+  <label>Example <select id="examples"><option value="">your own</option></select></label>
+  <a href="https://github.com/mpizenberg/vow/blob/main/docs/reference.md">The language</a>
+</header>
+
+<main>
+  <div>
+    <section>
+      <label class="title" for="protocol">Protocol</label>
+      <textarea id="protocol" spellcheck="false" autocapitalize="off"></textarea>
+    </section>
+    <section>
+      <label class="title" for="journey">Journey, one transaction a line</label>
+      <textarea id="journey" spellcheck="false" autocapitalize="off"></textarea>
+    </section>
+  </div>
+  <div>
+    <section aria-live="polite">
+      <h2>Promises</h2>
+      <ul id="promises" class="box"></ul>
+    </section>
+    <section aria-live="polite">
+      <div class="row"><h2>Transactions</h2><button id="play" class="main">Play the journey</button></div>
+      <div id="transactions"><span class="quiet">Shows what each transaction costs, and which ones the scripts refuse. A large protocol can take half a minute.</span></div>
+    </section>
+    <section>
+      <div class="row"><h2>Scripts</h2><button id="rules">Rules</button><button id="build">Build</button></div>
+      <pre id="scripts" hidden tabindex="0"></pre>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+  const $ = id => document.getElementById(id);
+  const protocol = $('protocol'), journey = $('journey');
+
+  const element = (tag, className, ...content) => {
+    const made = document.createElement(tag);
+    if (className) made.className = className;
+    made.append(...content);
+    return made;
+  };
+
+  // Each part of the page has a worker. A new question replaces the one that it is busy with.
+  const asker = () => {
+    let worker, busy = false;
+    const stop = () => { if (busy) { worker.terminate(); worker = undefined; busy = false; } };
+    const ask = (request, show) => {
+      stop();
+      worker ??= new Worker('worker.js', { type: 'module' });
+      busy = true;
+      worker.onmessage = ({ data }) => { busy = false; show(data); };
+      worker.onerror = () => { stop(); show({ status: 'crash', text: 'The compiler could not be loaded.' }); };
+      worker.postMessage(request);
+    };
+    return { ask, stop };
+  };
+  const checker = asker(), player = asker(), builder = asker();
+
+  // An error, with a way to its place in the text.
+  const wrong = ({ status, line, column, text }) => {
+    const area = { protocol, journey }[status];
+    if (!area) return element('div', 'bad', text);
+    const go = element('button', '', `Line ${line} of the ${status}`);
+    go.onclick = () => {
+      const start = area.value.split('\n').slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0) + column - 1;
+      area.focus();
+      area.setSelectionRange(start, start + 1);
+      area.scrollTop = (line - 4) * parseFloat(getComputedStyle(area).lineHeight);
+    };
+    return element('div', 'bad', go, ' ', text);
+  };
+
+  const check = () => checker.ask(['check', protocol.value], answer => {
+    if (answer.status !== 'ok') return $('promises').replaceChildren(element('li', '', wrong(answer)));
+    const verdicts = answer.text.split('\n').filter(Boolean).map(line => {
+      const [, name, verdict] = line.match(/^(\w+): (.*)$/);
+      const kind = verdict === 'proved' ? 'good' : verdict.startsWith('NOT PROVED') ? 'bad' : 'partly';
+      return element('li', '', element('strong', '', name), ' ', element('span', kind, verdict));
+    });
+    $('promises').replaceChildren(...verdicts.length ? verdicts : [element('li', 'quiet', 'This protocol promises nothing.')]);
+  });
+
+  const play = () => {
+    const started = journey.value.split('\n');
+    $('transactions').replaceChildren(element('span', 'quiet', 'Playing…'));
+    player.ask(['play', protocol.value, journey.value], answer => {
+      if (answer.status !== 'ok') return $('transactions').replaceChildren(wrong(answer));
+      const body = element('tbody'), notes = element('div', 'quiet notes');
+      for (const line of answer.text.split('\n')) {
+        const [, at, fee, size, , , verdict] = line.match(/^line (\d+): fee (\d+), (\d+) bytes, cpu (\d+), mem (\d+)(.*)$/) ?? [];
+        if (!at) {
+          notes.append(element('div', line.includes('NEVER USED') ? 'partly' : '', line.trim()));
+          continue;
+        }
+        const told = element('td', '', element('code', '', started[at - 1]));
+        if (verdict) told.append(element('div', verdict.includes('UNEXPECTED') ? 'bad' : 'quiet', verdict.trim()));
+        body.append(element('tr', '', told, element('td', '', Number(fee).toLocaleString()), element('td', '', Number(size).toLocaleString())));
+      }
+      const head = element('thead', '', element('tr', '', ...['Transaction', 'Fee, lovelace', 'Bytes'].map(t => element('th', '', t))));
+      $('transactions').replaceChildren(element('div', 'scroll', element('table', '', head, body)), notes);
+    });
+  };
+
+  const scripts = (...request) => {
+    $('scripts').hidden = false;
+    $('scripts').replaceChildren('Working…');
+    builder.ask(request, answer => $('scripts').replaceChildren(answer.status === 'ok' ? answer.text : wrong(answer)));
+  };
+
+  // What is shown about an older text goes away.
+  const changed = () => {
+    player.stop();
+    builder.stop();
+    $('transactions').replaceChildren(element('span', 'quiet', 'Not played since the last change.'));
+    $('scripts').hidden = true;
+  };
+
+  // The texts are in the address, so that a link shows them.
+  let waiting;
+  const edited = () => {
+    changed();
+    clearTimeout(waiting);
+    waiting = setTimeout(() => {
+      history.replaceState(null, '', `#${encodeURIComponent(protocol.value)}&${encodeURIComponent(journey.value)}`);
+      check();
+    }, 250);
+  };
+  protocol.oninput = () => { $('examples').value = ''; edited(); };
+  journey.oninput = () => { $('examples').value = ''; edited(); };
+  $('play').onclick = play;
+  $('rules').onclick = () => scripts('rules', protocol.value);
+  $('build').onclick = () => scripts('build', protocol.value, journey.value);
+
+  const read = async file => {
+    const response = await fetch(`protocols/${file}`);
+    if (!response.ok) throw new Error(`I can't read ${file}.`);
+    return response.text();
+  };
+  const example = async name => {
+    [protocol.value, journey.value] = await Promise.all([read(`${name}.vow`), read(`${name}.journey`)]);
+    $('examples').value = name;
+    history.replaceState(null, '', location.pathname);
+    changed();
+    check();
+  };
+  $('examples').onchange = () => example($('examples').value);
+  $('examples').append(...(await read('names.txt')).trim().split('\n').map(name => new Option(name, name)));
+
+  const linked = () => {
+    [protocol.value, journey.value] = location.hash.slice(1).split('&').map(decodeURIComponent);
+    $('examples').value = '';
+    changed();
+    check();
+  };
+  onhashchange = linked;
+  if (location.hash.includes('&')) linked(); else example('vault');
+</script>
+</html>

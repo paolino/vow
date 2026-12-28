@@ -1,0 +1,25 @@
+protocol Seedelf
+
+state Elf(owner: Stealth, tag: Bytes)
+  holds ada
+claim Name of Elf
+
+plant(who: Stealth, words: Bytes, n) by anyone
+  caller -> new elf(who, words) : n ada
+
+uproot by owner
+  elf -> caller : rest
+
+state Purse(owner: Stealth)
+  holds ada
+
+spend by owner
+  purse -> caller : rest
+
+state Shelf holds ada
+
+promise found: only uproot lowers elf.ada
+promise recovered: owner can uproot
+promise saved: only spend lowers purse.ada
+promise free: owner can spend
+promise forever: never lowers shelf.ada

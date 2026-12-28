@@ -1,0 +1,44 @@
+protocol Marketplace(market: Party, desk: Key, fee: Fraction)
+
+type Cut(to: Party, share: Fraction)
+
+state Listing(seller: Party, price: Money, cuts: List<Cut>)
+  staked by seller
+
+buy by anyone
+  caller -> seller : price
+  caller -> market : price * fee, rounding for market
+  caller -> c.to : price * c.share, each c in cuts, rounding for c
+  listing -> caller : rest
+
+favor by desk
+  caller -> seller : price
+  caller -> c.to : price * c.share, each c in cuts, rounding for c
+  listing -> caller : rest
+
+reprice(to: Money) by seller
+  listing becomes listing(price: to)
+
+delist by seller
+  listing -> seller : rest
+
+state Offer(bidder: Party, collection: Bytes, price: Money, cuts: List<Cut>)
+  holds price, staked by bidder
+
+sell(item: Asset) by anyone
+  require item.policy == collection
+  caller -> bidder : 1 item
+  caller -> market : price * fee, rounding for market
+  caller -> c.to : price * c.share, each c in cuts, rounding for c
+  offer -> caller : rest
+
+retract by bidder
+  offer -> bidder : rest
+
+promise paid: buy -> seller : price
+promise earned: buy -> market : price * fee
+promise royal: buy -> c.to : price * c.share, each c in cuts
+promise shared: sell -> c.to : price * c.share, each c in cuts
+promise recovered: seller can delist
+promise back: bidder can retract
+promise listed: only buy, favor, reprice, delist lower listing.price.amount

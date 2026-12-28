@@ -1,0 +1,8 @@
+alice creates listed(alice, 10 Usd, 1000) holding 1 Violin as violin
+at 100 to 200: bob rent(200, bob) on violin as taken
+at 900 to 1000: bob extend() on taken
+rejected at 1500 to 1600: alice expire() on taken
+at 2200 to 2300: alice expire() on taken as back
+at 2400 to 2500: carol rent(2500, carol) on back as again
+at 3500 to 3600: carol expire() on again as home
+alice withdraw() on home

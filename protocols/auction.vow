@@ -1,0 +1,20 @@
+protocol Auction
+
+state Lot(seller: Party, item: Asset, money: Asset, bidder: Party, step: Int, until: Time)
+  holds item, money, staked by seller
+
+raise(n, who: Party) by anyone, before until
+  require n >= lot.money + step
+  caller -> lot : n money
+  lot -> bidder : lot.money money
+  lot becomes lot(bidder: who)
+
+settle by anyone, after until
+  lot -> seller : lot.money money
+  lot -> bidder : rest
+
+promise rising: only settle lower lot.money
+promise exclusive: never raise with settle
+promise refunded: raise -> bidder : lot.money money
+promise proceeds: settle -> seller : lot.money money
+promise delivered: settle -> bidder : lot.item item

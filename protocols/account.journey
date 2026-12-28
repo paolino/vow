@@ -1,0 +1,9 @@
+alice creates account([alice, bob, carol], bot, 100_000_000 ada, 0, 1000, 1000) holding 500_000_000 ada as account
+at 100 to 200: bot spend(40_000_000) on account
+at 300 to 400: bot spend(60_000_000) on account
+at 1000 to 1100: bot renew(10_000_000, 1000) on account
+rejected at 1000 to 1100: bot renew(10_000_000, 1000) on account
+rejected: alice control() on account
+alice and bob control() on account
+
+rejected: mallory creates account([alice], bot, 100_000_000 ada, 0, 1000, 1000) holding 500_000_000 ada as alone

@@ -1,0 +1,10 @@
+alice plant(alice, alice, 2_000_000) as elf
+bob creates purse(alice) holding 100_000_000 ada as gift
+carol creates purse(alice) holding 7_000_000 ada and 40 Gold as tip
+rejected: bob spend() on gift
+alice spend() on gift, alice spend() on tip
+bob creates purse(alice) holding 30_000_000 ada as last
+alice spend() on last
+rejected: mallory uproot() on elf
+alice uproot() on elf
+dan creates shelf() holding 20_000_000 ada as scripts

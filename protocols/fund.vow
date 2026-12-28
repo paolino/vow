@@ -1,0 +1,23 @@
+protocol Fund(gold: Asset, stock: Asset)
+
+state Basket holds gold, stock
+claim Unit of Basket
+
+open(n, g, s) by anyone
+  caller -> new basket : g gold
+  caller -> basket : s stock
+  basket -> caller : n Unit
+
+join(n) by anyone
+  caller -> basket : n * basket.gold / Unit.supply gold, rounding for basket
+  caller -> basket : n * basket.stock / Unit.supply stock, rounding for basket
+  basket -> caller : n Unit
+
+leave(n) by anyone
+  caller -> basket : n Unit
+  basket -> caller : n * basket.gold / Unit.supply gold, rounding for basket
+  basket -> caller : n * basket.stock / Unit.supply stock, rounding for basket
+
+promise golden: never lowers basket.gold / Unit.supply
+promise stocked: never lowers basket.stock / Unit.supply
+promise exit: anyone can leave(n)

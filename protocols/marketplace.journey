@@ -1,0 +1,14 @@
+given market = market
+given desk = desk
+given fee = 1/50
+
+sam creates listing(sam, 100_000_000 ada, [Cut(artist, 1/20), Cut(studio, 1/40)]) holding 1 Cat7 as cat
+sam creates listing(sam, 40_000_000 ada, []) holding 1 Dog1 as dog
+bea creates offer(bea, policy(Cat8), 70_000_000 ada, [Cut(artist, 1/20)]) holding 70_000_000 ada as wish
+bob buy() on cat
+sam reprice(30_000_000 ada) on dog
+bob and desk favor() on dog
+rejected: bob sell(Dog1) on wish
+cam sell(Cat8) on wish
+bea creates offer(bea, policy(Cat9), 5_000_000 ada, []) holding 5_000_000 ada as low
+bea retract() on low

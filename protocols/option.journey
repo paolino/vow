@@ -1,0 +1,17 @@
+alice creates listed(alice, 1_000 Gold, [Terms(5_000_000 ada, 3/2 Usd, 5000), Terms(3_000_000 ada, 2 Usd, 9000)]) holding 1_000 Gold as offer
+at 100 to 200: bob buy(0) on offer as option
+at 300 to 400: bob exercise(400) on option
+at 5000 to 5100: alice lapse() on option
+
+alice creates listed(alice, 1_000 Gold, [Terms(5_000_000 ada, 3/2 Usd, 5000)]) holding 1_000 Gold as second
+at 100 to 200: bob buy(0) on second as other
+# Only the ledger refuses this one.
+rejected at 300 to 400: bob exercise(1_001) on other
+at 300 to 400: bob exercise(1_000) on other
+
+alice creates listed(alice, 1_000 Gold, [Terms(5_000_000 ada, 3/2 Usd, 5000)]) holding 1_000 Gold as third
+alice cancel() on third
+
+alice creates listed(alice, 1_000 Gold, [Terms(5_000_000 ada, 3/2 Usd, 5000)]) holding 1_000 Gold as fourth
+alice creates listed(alice, 1_000 Gold, [Terms(5_000_000 ada, 3/2 Usd, 5000)]) holding 1_000 Gold as fifth
+at 100 to 200: bob buy(0) on fourth, bob buy(0) on fifth

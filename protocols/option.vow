@@ -1,0 +1,35 @@
+protocol CoveredOption
+
+type Terms(premium: Money, strike: Price, until: Time)
+
+state Listed(writer: Party, give: Money, menu: List<Terms>)
+  holds give, staked by writer
+
+state Written(writer: Party, give: Asset, strike: Price, until: Time)
+  holds give, staked by writer
+  where written.give == Exercise.supply
+
+claim Exercise of Written
+
+cancel by writer
+  listed -> writer : rest
+
+buy(t in menu) by anyone, before t.until
+  caller -> writer : t.premium
+  listed becomes written(writer, give.asset, t.strike, t.until)
+  written -> caller : give.amount Exercise
+
+exercise(n) by anyone, before until
+  caller -> written : n Exercise
+  caller -> writer : n * strike, rounding for writer
+  written -> caller : n give
+
+lapse by writer, after until
+  written -> writer : rest
+
+promise covered: anyone can exercise(n)
+promise backed: keeps written.give == Exercise.supply
+promise exclusive: never exercise with lapse
+promise recovered: writer can lapse
+promise proceeds: exercise -> writer : (Exercise.supply - final Exercise.supply) * strike
+promise sole: only exercise lowers Exercise.supply

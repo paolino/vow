@@ -1,0 +1,25 @@
+protocol Regulated(token: Asset, registry: Asset, issuer: Key)
+
+type Roster(members: List<Owner>)
+
+state Holding(owner: Owner)
+  holds token, staked by owner
+
+transfer(n, me in roster.members, to in roster.members) by owner
+  given roster: Roster from registry
+  require me == owner
+  holding -> new holding(to) : n token
+
+move(me in roster.members, to in roster.members) by owner
+  given roster: Roster from registry
+  require me == owner
+  holding -> new holding(to) : holding.token token
+  holding -> caller : rest
+
+seize(to in roster.members) by issuer
+  given roster: Roster from registry
+  holding -> new holding(to) : holding.token token
+  holding -> caller : rest
+
+promise sole: only transfer, move, seize lower holding.token
+promise inside: never lowers total holding.token

@@ -1,0 +1,14 @@
+given token = Bond
+given registry = Registry
+given issuer = issuer
+
+alice creates holding(alice) holding 1_000 Bond as alices
+alice transfer(300, 0, 1) on alices given Roster([alice, bob, carol])
+alice move(0, 2) on alices given Roster([alice, bob, carol])
+alice creates holding(alice) holding 1_000 Bond as frozen
+issuer seize(1) on frozen given Roster([bob, carol])
+
+# Both holdings are at one address, so the one that stays could pass for the new one.
+alice creates holding(alice) holding 100 Bond as small
+alice creates holding(alice) holding 500 Bond as large
+alice transfer(40, 0, 0) on small given Roster([alice, bob]), alice transfer(10, 0, 1) on large given Roster([alice, bob])

@@ -1,0 +1,14 @@
+alice launch(alice, oscar, kyc, Denied) as coin
+alice issue(1_000, bob) on coin as bobs
+bob and kyc transfer(300, carol) on bobs given coin and Gap(first, last) as carols
+rejected: bob and kyc transfer(10, dan) on bobs given coin and Gap(first, first)
+rejected: bob and kyc transfer(10, dan) on bobs given coin and Gap(bob, last)
+oscar seize(50, treasury) on bobs given coin as seized
+carol and alice redeem(300) on carols given coin
+carol close() on carols
+rejected: bob close() on bobs
+alice retire(300) on coin
+
+# Both holdings are at one address, so the one that stays could pass for the new one.
+alice issue(500, bob) on coin as more
+bob and kyc transfer(40, bob) on bobs given coin and Gap(first, last), bob and kyc transfer(10, dan) on more given coin and Gap(first, last)

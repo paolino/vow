@@ -1,0 +1,9 @@
+given gold = Gold
+given stock = Tesla
+
+alice open(1_000, 5_000, 20_000) as basket
+bob join(500) on basket
+carol join(300) on basket, bob leave(100) on basket
+rejected: dan leave(1_000_000) on basket
+alice leave(1_000) on basket, carol leave(300) on basket
+bob leave(400) on basket

@@ -1,0 +1,17 @@
+protocol Swaps
+
+state Order(maker: Owner, give: Asset, price: Price, until: Time)
+  holds give, price.asset, staked by maker
+
+take(n) by anyone, before until
+  caller -> order : n * price, rounding for order
+  order -> caller : n give
+
+update(p: Price, t: Time) by maker
+  order becomes order(price: p, until: t)
+
+cancel by maker
+  order -> maker : rest
+
+promise fair: only update, cancel lower (order.give * order.price).amount + order.asset
+promise exit: order.maker can cancel

@@ -1,0 +1,17 @@
+bob creates deal(bob, alice, judge, 100_000_000 ada, 5000) holding 100_000_000 ada as first
+bob release() on first
+
+bob creates deal(bob, alice, judge, 1_000 Usd, 5000) holding 1_000 Usd as second
+alice refund() on second
+
+bob creates deal(bob, alice, judge, 1_000 Usd, 5000) holding 1_000 Usd as third
+at 5000 to 5100: bob expire() on third
+
+bob creates deal(bob, alice, judge, 1_000 Usd, 5000) holding 1_000 Usd as fourth
+at 100 to 200: judge settle(600) on fourth
+
+bob creates deal(bob, alice, judge, 1_000 Usd, 5000) holding 1_000 Usd as fifth
+bob creates deal(bob, alice, judge, 1_000 Usd, 5000) holding 1_000 Usd as sixth
+bob release() on fifth, bob release() on sixth
+
+rejected: mallory creates deal(mallory, alice, judge, 1_000 Usd, 5000) holding 999 Usd as short

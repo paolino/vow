@@ -1,0 +1,48 @@
+protocol Loans
+
+state Offer(lender: Party, borrower: Owner, principal: Money, interest: Fraction, pledges: List<Price>, term: Duration, grace: Duration, until: Time)
+  holds principal, staked by lender
+
+state Loan(borrower: Owner, lender: Party, asset: Asset, due: Int, pledge: Asset, deadline: Time, release: Time)
+  holds pledge, staked by borrower, where Bond.supply == 1
+
+claim Bond of Loan
+
+cancel by lender
+  offer -> lender : rest
+
+accept(due, start: Time, p in pledges) by borrower, after start, before until
+  require due >= principal.amount * (1 + interest)
+  offer becomes loan(borrower, lender, principal.asset, due, p.asset, start + term, start + term + grace)
+  loan -> borrower : principal
+  borrower -> loan : principal.amount * p, rounding for loan
+  loan -> lender : 1 Bond
+
+pay(n) by borrower, before deadline
+  borrower -> lender : n asset
+  loan -> borrower : n * loan.pledge / due pledge, rounding for loan
+  loan becomes loan(due: due - n)
+
+settle by borrower, before deadline
+  borrower -> lender : due asset
+  loan -> borrower : rest
+
+assign(to: Party) by anyone
+  caller -> loan : 1 Bond
+  loan -> to : 1 Bond
+  loan becomes loan(lender: to)
+
+seize by anyone, after deadline
+  caller -> loan : 1 Bond
+  loan -> caller : rest
+
+unlock by borrower, after release
+  loan -> borrower : rest
+
+promise covered: only settle, seize, unlock lower loan.pledge / due
+promise exclusive: never settle with seize
+promise repayable: borrower can settle
+promise recovered: borrower can unlock
+promise credited: pay -> lender : due - final due asset
+promise repaid: settle -> lender : due asset
+promise sole: only pay, settle, seize, unlock lower loan.due

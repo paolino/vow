@@ -1,0 +1,19 @@
+protocol Subscription
+
+state Plan(subscriber: Party, service: Party, price: Money, period: Duration, next: Time)
+  holds price, staked by subscriber
+
+fund(n) by anyone
+  caller -> plan : n price.asset
+
+collect by anyone, after next
+  plan -> service : price
+  plan becomes plan(next: next + period)
+
+cancel by subscriber
+  plan -> subscriber : rest
+
+promise limited: only collect, cancel lower plan.price
+promise free: subscriber can cancel
+promise served: anyone can collect when plan.price >= price.amount
+promise received: collect -> service : price

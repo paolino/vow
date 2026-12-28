@@ -1,0 +1,51 @@
+protocol Lending(asset: Asset, pledge: Asset, oracle: Asset, rate: Fraction, limit: Fraction, safe: Fraction)
+
+type Quote(price: Ratio, at: Time)
+
+state Pool(lent: Int)
+  holds asset, where lent == total loan.debt
+
+claim Share of Pool
+
+state Loan(borrower: Owner, debt: Int, since: Time) of Pool
+  holds pledge, staked by borrower, where time since since >= 0
+
+let worth = (pool.asset + lent) / Share.supply
+let owed = loan.debt + loan.debt * rate * time since loan.since / 31_536_000_000
+
+open(n) by anyone
+  caller -> new pool(0) : n asset
+  pool -> caller : n Share
+
+deposit(n) by anyone
+  caller -> pool : n asset
+  pool -> caller : n / worth Share, rounding for pool
+
+redeem(s) by anyone
+  caller -> pool : s Share
+  pool -> caller : s * worth asset, rounding for pool
+
+borrow(d, c, start: Time, who: Owner) by anyone
+  given quote: Quote from oracle
+  require time since quote.at <= 600_000
+  require d <= c * quote.price * limit
+  caller -> new loan(who, d, start) : c pledge
+  pool -> caller : d asset
+  pool becomes pool(lent: lent + d)
+
+repay by loan.borrower
+  caller -> pool : owed asset, rounding for pool
+  loan -> caller : rest
+  pool becomes pool(lent: lent - loan.debt)
+
+liquidate by anyone
+  given quote: Quote from oracle
+  require time since quote.at <= 600_000
+  require owed > loan.pledge * quote.price * safe
+  caller -> pool : owed asset, rounding for pool
+  loan -> caller : rest
+  pool becomes pool(lent: lent - loan.debt)
+
+promise fair: never lowers worth
+promise repayable: loan.borrower can repay
+promise books: only borrow, repay, liquidate move pool.lent

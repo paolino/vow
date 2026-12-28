@@ -1,0 +1,7 @@
+alice issue(alice, 1_000_000, 5000, Coin) as card
+bob spend(400_000) on card
+bob spend(600_000) on card
+
+alice issue(alice, 1_000_000, 5000, Coin) as old
+bob spend(400_000) on old
+at 5000 to 5100: alice reclaim() on old

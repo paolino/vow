@@ -1,0 +1,5 @@
+alice creates grant(bob, Gold, 1_000_000, 1000, 5000) holding 1_000_000 Gold as grant
+at 2000 to 2100: bob release(250_000) on grant
+at 3000 to 3100: bob release(250_000) on grant
+at 4000 to 4100: bob release(200_000) on grant
+at 5000 to 5100: bob finish() on grant

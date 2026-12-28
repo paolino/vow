@@ -1,0 +1,19 @@
+protocol Vault(asset: Asset)
+
+state Pool holds asset
+claim Share of Pool
+
+open(n) by anyone
+  caller -> new pool : n asset
+  pool -> caller : n Share
+
+deposit(n) by anyone
+  caller -> pool : n asset
+  pool -> caller : n * Share.supply / pool.asset Share, rounding for pool
+
+redeem(s) by anyone
+  caller -> pool : s Share
+  pool -> caller : s * pool.asset / Share.supply asset, rounding for pool
+
+promise fair: never lowers pool.asset / Share.supply
+promise exit: anyone can redeem(s)

@@ -1,0 +1,7 @@
+given asset = Gold
+
+alice open(1_000_000) as vault
+bob deposit(500_000) on vault
+bob deposit(700) on vault, carol deposit(900) on vault, alice redeem(1_000) on vault
+bob redeem(500_000) on vault
+bob redeem(700) on vault, carol redeem(900) on vault, alice redeem(999_000) on vault

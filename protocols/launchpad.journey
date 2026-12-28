@@ -1,0 +1,14 @@
+given token = Moon
+given money = Usd
+
+alice open(1_200_000, 200_000_000, 1000, alice) as sale
+at 100 to 200: bob contribute(100_000_000) on sale
+at 200 to 300: carol contribute(150_000_000) on sale, dan contribute(50_000_000) on sale
+at 1000 to 1100: alice finish() on sale
+at 1100 to 1200: bob collect(100_000_000) on sale
+at 1200 to 1300: carol collect(150_000_000) on sale, dan collect(50_000_000) on sale
+
+alice open(1_000_000, 200_000_000, 1000, alice) as flop
+at 100 to 200: bob contribute(100_000_000) on flop
+at 1000 to 1100: bob refund(100_000_000) on flop
+at 1100 to 1200: alice close() on flop

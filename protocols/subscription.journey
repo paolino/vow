@@ -1,0 +1,7 @@
+alice creates plan(alice, bob, 10 Usd, 1000, 1000) holding 25 Usd as plan
+at 1000 to 1100: bob collect() on plan
+alice fund(15) on plan
+at 2000 to 2100: bob collect() on plan
+rejected at 2500 to 2600: bob collect() on plan
+at 3000 to 3100: bob collect() on plan
+alice cancel() on plan

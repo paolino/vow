@@ -1,0 +1,15 @@
+given asset = Coin
+given oracle = Oracle
+given rate = 3/100
+given term = 1_000_000
+given grace = 500_000
+
+alice open(1_000_000) as pool
+dan deposit(500_000) on pool
+at 100_000 to 200_000: bob insure(400_000, 200_000, bob) on pool as storm
+at 100_000 to 200_000: carol insure(600_000, 200_000, carol) on pool as quake
+rejected at 100_000 to 200_000: dan insure(600_000, 200_000, dan) on pool as excess
+bob settle() on pool with storm given Event(1/2, 700_000)
+at 1_700_000 to 1_800_000: dan expire() on pool with quake
+dan redeem(500_000) on pool
+alice redeem(1_000_000) on pool

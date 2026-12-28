@@ -1,0 +1,11 @@
+given money = ada
+
+alice open(10_000_000, 100_000_000, 1000, alice) as park
+at 100 to 200: bob contribute(60_000_000) on park
+at 200 to 300: carol contribute(20_000_000) on park, dan contribute(10_000_000) on park
+at 1000 to 1100: erin withdraw() on park
+
+alice open(10_000_000, 100_000_000, 1000, alice) as statue
+at 100 to 200: bob contribute(60_000_000) on statue
+at 1000 to 1100: bob refund(60_000_000) on statue
+at 1100 to 1200: alice refund(10_000_000) on statue

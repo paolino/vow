@@ -1,0 +1,29 @@
+given money = Usd
+
+at 0 to 10: alice offer(1_000_000, 50_000_000, 1/20, 1000, 9000, alice) as issue
+at 100 to 200: bob lend(40_000_000) on issue, carol lend(20_000_000) on issue
+at 1000 to 1100: alice draw() on issue
+at 5000 to 5100: alice pay(64_050_000) on issue
+rejected at 5000 to 5100: bob redeem(40_000_000) on issue
+at 9000 to 9100: bob redeem(40_000_000) on issue, carol redeem(20_000_000) on issue
+at 9100 to 9200: alice redeem(1_000_000) on issue
+
+at 0 to 10: alice offer(1_000_000, 50_000_000, 1/20, 1000, 9000, alice) as flop
+at 100 to 200: bob lend(4_000_000) on flop
+at 1000 to 1100: bob refund(1_000_000) on flop
+at 1000 to 1100: bob refund(3_000_000) on flop, alice refund(1_000_000) on flop
+
+at 0 to 10: alice offer(1_000_000, 5_000_000, 1/20, 1000, 9000, alice) as idle
+at 100 to 200: bob lend(6_000_000) on idle
+rejected at 1000 to 1100: bob refund(6_000_000) on idle
+at 9000 to 9100: bob reclaim(6_000_000) on idle
+at 9000 to 9100: alice reclaim(1_000_000) on idle
+
+at 0 to 10: alice offer(1_000_000, 50_000_000, 1/20, 1000, 9000, alice) as spare
+at 100 to 200: bob lend(59_000_000) on spare
+at 1000 to 1100: alice draw() on spare
+alice pay(64_000_000) on spare
+at 9000 to 9100: bob redeem(59_000_000) on spare
+rejected at 9000 to 9100: alice close() on spare
+at 9000 to 9100: alice redeem(1_000_000) on spare
+alice close() on spare

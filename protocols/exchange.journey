@@ -1,0 +1,11 @@
+given a = Gold
+given b = Usd
+given fee = 3/1000
+
+alice open(1_000_000, 4_000_000, 2_000_000) as pool
+bob sellA(1_000) on pool
+carol sellB(5_000) on pool
+bob sellA(1_000) on pool, carol sellB(3_000) on pool, dan sellA(200) on pool
+bob add(100_000) on pool
+bob remove(100_000) on pool
+alice remove(2_000_000) on pool
